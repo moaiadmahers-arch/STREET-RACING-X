@@ -1,23 +1,47 @@
-name: Validate Godot Project
+name: Build Android APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, master]
 
 jobs:
-  validate:
+  build-apk:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Install Godot 4.3
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "cmdline-tools;latest"
+
+      - name: Set up Godot 4.3 with export templates
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.3.0
+          use-dotnet: false
+          include-templates: true
+
+      - name: Import project
+        run: godot --headless --editor --path . --quit
+
+      - name: Export Android APK
         run: |
-          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
-          unzip -q Godot_v4.3-stable_linux.x86_64.zip
-          chmod +x Godot_v4.3-stable_linux.x86_64
-      - name: Check Godot version
-        run: ./Godot_v4.3-stable_linux.x86_64 --headless --version
-      - name: Import and validate project
-        run: ./Godot_v4.3-stable_linux.x86_64 --headless --editor --path . --quit
-      - name: Run project headlessly
-        run: timeout 20s ./Godot_v4.3-stable_linux.x86_64 --headless --path . --quit-after 3
+          mkdir -p build
+          godot --headless --path . --export-debug "Android" build/STREET_RACING_X.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: STREET-RACING-X-APK
+          path: build/STREET_RACING_X.apk
+          if-no-files-found: error
