@@ -1,16 +1,20 @@
-name: Build Android APK
+name: Validate Godot Project
+
 on:
   workflow_dispatch:
   push:
-    branches: [main, master]
+    branches: [main]
+
 jobs:
-  build:
+  validate:
     runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3.0
     steps:
       - uses: actions/checkout@v4
-      - name: Install Godot
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y godot4
-      - name: Check project
-        run: godot4 --headless --editor --path . --quit
+      - name: Check Godot version
+        run: godot --version
+      - name: Import and validate project
+        run: godot --headless --editor --path . --quit
+      - name: Run project headlessly
+        run: timeout 20s godot --headless --path . --quit-after 3
