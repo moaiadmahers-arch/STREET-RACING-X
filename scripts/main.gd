@@ -165,12 +165,11 @@ func _touch_button(parent: Node, text_value: String, offset: Vector2, button_siz
 	button.text = text_value
 	button.size = button_size
 	button.position = offset
+	button.anchor_top = 1.0
+	button.anchor_bottom = 1.0
 	if right_side:
 		button.anchor_left = 1.0
 		button.anchor_right = 1.0
-	else:
-		button.anchor_top = 1.0
-		button.anchor_bottom = 1.0
 	button.add_theme_font_size_override("font_size", 22)
 	button.add_theme_color_override("font_color", Color.WHITE)
 	button.add_theme_stylebox_override("normal", _button_style(Color(0.04, 0.08, 0.14, 0.82)))
