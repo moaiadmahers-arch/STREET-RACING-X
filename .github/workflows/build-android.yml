@@ -22,7 +22,10 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           tools: platform-tools
-          packages: 'platforms;android-34,build-tools;34.0.0,cmdline-tools;latest'
+          packages: |
+            platforms;android-34
+            build-tools;34.0.0
+            cmdline-tools;latest
 
       - name: Set up Godot 4.3 with export templates
         uses: chickensoft-games/setup-godot@v2
