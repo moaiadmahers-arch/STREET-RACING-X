@@ -48,12 +48,12 @@ jobs:
           EOF
 
       - name: Import project
-        run: godot --headless --editor --path . --quit
+        run: godot --headless --editor --path . --quit --verbose
 
-      - name: Export Android APK
+      - name: Validate Android export preset
         run: |
-          mkdir -p build
-          godot --headless --path . --export-debug "Android" build/STREET_RACING_X.apk
+          godot --headless --path . --export-debug "Android" build/STREET_RACING_X.apk --verbose 2>&1 | tee export.log
+          test -s build/STREET_RACING_X.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
